@@ -1,0 +1,60 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.50.24.23643",
+      "templateHash": "13570662602228470953"
+    }
+  },
+  "parameters": {
+    "prefixe": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 6
+    },
+    "environnement": {
+      "type": "string",
+      "allowedValues": [
+        "dev",
+        "test",
+        "prod"
+      ]
+    },
+    "location": {
+      "type": "string",
+      "defaultValue": "[resourceGroup().location]"
+    },
+    "tags": {
+      "type": "object",
+      "defaultValue": {}
+    }
+  },
+  "variables": {
+    "nomCompte": "[take(toLower(format('st{0}{1}{2}', parameters('prefixe'), parameters('environnement'), uniqueString(resourceGroup().id))), 24)]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Storage/storageAccounts",
+      "apiVersion": "2023-05-01",
+      "name": "[variables('nomCompte')]",
+      "location": "[parameters('location')]",
+      "tags": "[parameters('tags')]",
+      "kind": "StorageV2",
+      "sku": {
+        "name": "Standard_LRS"
+      },
+      "properties": {
+        "minimumTlsVersion": "TLS1_2",
+        "allowBlobPublicAccess": false
+      }
+    }
+  ],
+  "outputs": {
+    "idCompte": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.Storage/storageAccounts', variables('nomCompte'))]"
+    }
+  }
+}
